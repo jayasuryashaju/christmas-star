@@ -1,0 +1,14 @@
+{
+  "name": "Christmas Star",
+  "short_name": "Star",
+  "description": "Control the Christmas star's lights over Bluetooth",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b18",
+  "theme_color": "#070b18",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
