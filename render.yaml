@@ -6,6 +6,7 @@ services:
     buildCommand: ""
     staticPublishPath: .
     headers:
-      - path: /firmware/*
+      # always check for a newer page, script and firmware (the files are small)
+      - path: /*
         name: Cache-Control
         value: no-cache
