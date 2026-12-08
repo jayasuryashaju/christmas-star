@@ -36,7 +36,8 @@
   .top h1 { font-size: clamp(21px, 6.2vw, 26px); font-weight: 700; margin: 0; line-height: 1.2; white-space: nowrap; }
   .top .title .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .layout { display: grid; gap: 14px; }
-  .col { display: grid; gap: 14px; align-content: start; min-width: 0; }
+  .col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; min-width: 0; }
+  .col > * { min-width: 0; }
   @media (min-width: 900px) {
     .page { padding: 12px 28px 40px; }
     .layout { grid-template-columns: minmax(360px, 420px) 1fr; gap: 24px; align-items: start; }
@@ -103,11 +104,26 @@
   .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--gold); margin-top: -8px; border: 0; box-shadow: 0 0 0 6px rgba(245,196,81,.12); }
   .slider::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--gold); border: 0; }
 
-  /* colour tiles */
-  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .tile { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 16px; background: var(--card-hi); text-align: left; transition: filter .15s; }
-  .tile:hover { filter: brightness(1.1); }
-  .swatch { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(255,255,255,.2); flex: none; }
+  /* colours */
+  .palrow { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .swatch { width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(255,255,255,.22); flex: none; transition: transform .15s; }
+  .swatch:hover { transform: scale(1.08); }
+  .swatch.add { display: grid; place-items: center; background: var(--card-hi); border: 2px dashed var(--line); color: var(--muted); font-size: 22px; }
+  .auto .swatch { animation: popin .35s ease; }
+  @keyframes popin { from { transform: scale(.6); opacity: .3; } }
+  .presets-scroll { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 2px 18px; scroll-snap-type: x proximity; }
+  .presets-scroll::-webkit-scrollbar { display: none; }
+  .ppal { flex: none; padding: 8px 10px; border-radius: 14px; background: var(--card-hi); text-align: left; scroll-snap-align: start; border: 1px solid transparent; }
+  .ppal.sel { border-color: var(--gold); }
+  .ppal .dots { display: flex; margin-bottom: 5px; }
+  .ppal .dots i { width: 16px; height: 16px; border-radius: 50%; margin-right: -4px; border: 2px solid var(--card-hi); }
+  .ppal span { font-size: 12px; white-space: nowrap; }
+  .chips.wrap { flex-wrap: wrap; }
+  .chips .schip.n { flex: 1 0 38px; }
+  .hero .pals { display: flex; gap: 4px; margin-top: 6px; }
+  .hero .pals i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); transition: background .4s; }
+  .badge { position: absolute; top: 6px; right: 6px; font-size: 9px; font-weight: 700; letter-spacing: .5px; padding: 2px 6px; border-radius: 99px; background: var(--gold); color: var(--gold-ink); }
+  .fx { position: relative; }
 
   /* ---------- effects ---------- */
   .fx-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -214,6 +230,7 @@
         <div class="now">
           <div class="kicker" id="heroKicker">Preview</div>
           <div class="name" id="heroName">Bethlehem</div>
+          <div class="pals" id="heroPals"></div>
         </div>
         <button class="power on" id="btnPower" aria-label="Power">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7.05 6.3a8 8 0 1 0 9.9 0"/><path d="M12 2.5v9"/></svg>
@@ -247,11 +264,31 @@
         <div class="gap-s"></div>
         <div class="row"><div class="grow t-medium">Speed</div><div class="muted" id="spdVal"></div></div>
         <input type="range" class="slider" id="spd" min="1" max="100" aria-label="Speed">
-        <div class="gap-m"></div>
-        <div class="tiles">
-          <button class="tile" data-pick="1"><i class="swatch" id="sw1"></i><div><div>Colour 1</div><div class="muted small" id="hex1"></div></div></button>
-          <button class="tile" data-pick="2"><i class="swatch" id="sw2"></i><div><div>Colour 2</div><div class="muted small" id="hex2"></div></div></button>
+      </div>
+
+      <!-- colours -->
+      <div class="card" id="colCard">
+        <div class="row">
+          <div class="grow">
+            <div class="t-medium">Auto colours</div>
+            <div class="muted small" id="colHint">The star picks new colours for every effect</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="acol" aria-label="Auto colours"><span></span></label>
         </div>
+        <div class="gap-m"></div>
+        <div class="palrow" id="palRow"></div>
+        <div class="gap-m"></div>
+        <button class="btn outline sm" id="btnNewCols" style="width:100%">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/></svg>
+          New random colours</button>
+        <div id="ncolBox">
+          <div class="gap-m"></div>
+          <div class="muted small" style="margin-bottom:8px">How many colours</div>
+          <div class="chips" id="ncolChips"></div>
+        </div>
+        <div class="gap-m"></div>
+        <div class="muted small" style="margin-bottom:8px">Ready-made palettes</div>
+        <div class="presets-scroll" id="presetPals"></div>
       </div>
     </div>
 
@@ -344,7 +381,7 @@
   <div class="row"><span class="muted small" style="width:64px">Softness</span><input type="range" class="slider grow" id="sat" min="0" max="100" value="0" aria-label="Softness"></div>
   <div class="gap-s"></div>
   <div class="preview" id="dlgPreview"></div>
-  <div class="actions"><button class="textbtn" id="dlgDone">Done</button></div>
+  <div class="actions"><button class="textbtn" id="dlgRemove" style="color:var(--red);margin-right:auto">Remove</button><button class="textbtn" id="dlgDone">Done</button></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -365,13 +402,14 @@ const enc = new TextEncoder(), dec = new TextDecoder();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex = c => (c & 0xFFFFFF).toString(16).padStart(6, '0');
 const css = c => '#' + hex(c);
-const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch {} };
+const buzz = () => { try { if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(8); } catch {} };
 
 // What the screen shows: the star's real state when connected, a local preview otherwise.
-const ui = { on: true, bri: 160, spd: 40, col: 0xFF2000, col2: 0x00C020, fx: 'bethlehem', mode: 'run',
-  shuffle: false, ivl: 20, cnt: 119, pin: 5, v: '', px: -1, nfx: 0 };
+const ui = { on: true, bri: 160, spd: 40, pal: newPalette(0), acol: true, ncol: 0, fx: 'bethlehem', mode: 'run',
+  shuffle: false, ivl: 20, cnt: 119, pin: 5, v: '', px: -1, nfx: 0, hasPal: true };
+const MAX_PAL = 6;
 const editedAt = {};
-let link = null, conn = 'idle', deviceFx = null, showShapes = true;
+let link = null, conn = 'idle', deviceFx = null, fxPages = [], showShapes = true;
 let bleDevice = null, otaBusy = false, otaRebooting = false;
 
 function toast(msg) {
@@ -405,24 +443,51 @@ function edit(key, cmd, patch) {
 const setPower = on => edit('pwr', on ? 'on' : 'off', { on });
 const setBri = v => edit('bri', 'bri ' + v, { bri: v });
 const setSpd = v => edit('spd', 'spd ' + v, { spd: v });
-const setColor = (which, c) => { const k = which === 1 ? 'col' : 'col2'; edit(k, k + ' ' + hex(c), { [k]: c }); };
-const setEffect = name => { edit('fx', 'fx ' + name, { fx: name, shuffle: false, mode: 'run' }); lastShuffle = Date.now(); };
+// Colours. Firmware from before 1.3.0 only knows two colours (col / col2).
+function setPalette(pal) {
+  pal = pal.slice(0, MAX_PAL);
+  if (link && !ui.hasPal) {
+    edit('col', 'col ' + hex(pal[0]), { pal: [pal[0], pal[1] ?? pal[0]], acol: false });
+    if (pal[1] != null) send('col2 ' + hex(pal[1]), 'col2');
+    return;
+  }
+  edit('pal', 'pal ' + pal.map(hex).join(','), { pal, acol: false });
+}
+function setAutoCols(on) {
+  if (on) { edit('pal', 'pal auto', { acol: true, pal: link ? ui.pal : newPalette(ui.ncol, ui.pal) }); lastPalAt = Date.now(); }
+  else setPalette(ui.pal);                 // keep what's showing as your own colours
+}
+function newColours() {
+  buzz();
+  if (link) { send(ui.hasPal ? 'pal new' : 'col ' + hex(newPalette(1)[0]), 'pal'); return; }
+  ui.pal = newPalette(ui.ncol, ui.pal); lastPalAt = Date.now(); render();
+}
+const setNcol = n => { edit('ncol', 'ncol ' + n, { ncol: n }); if (!link && ui.acol) { ui.pal = newPalette(n, ui.pal); render(); } };
+// in the preview, auto colours change with the effect, as on the star
+const autoPal = () => { if (!link && ui.acol) { ui.pal = newPalette(ui.ncol, ui.pal); lastPalAt = Date.now(); } };
+
+const setEffect = name => { edit('fx', 'fx ' + name, { fx: name, shuffle: false, mode: 'run' }); autoPal(); render(); lastShuffle = Date.now(); };
 const setShuffle = on => { edit('auto', 'auto ' + (on ? 1 : 0), { shuffle: on }); lastShuffle = Date.now(); };
 const setIvl = s => edit('ivl', 'ivl ' + s, { ivl: s });
 const fxList = () => deviceFx || EFFECTS.map(e => e.name);
 function randomLocal() {
   const pool = fxList().filter(n => n !== ui.fx && n !== 'solid');
-  ui.fx = pool[Math.random() * pool.length | 0]; ui.mode = 'run'; render();
+  ui.fx = pool[Math.random() * pool.length | 0]; ui.mode = 'run'; autoPal(); render();
 }
 function randomEffect() { buzz(); if (link) send('fx random', 'fx'); else randomLocal(); }
 function nextEffect() {
   buzz();
   if (link) { send('next', 'fx'); return; }
-  const l = fxList(); ui.fx = l[(l.indexOf(ui.fx) + 1) % l.length]; ui.mode = 'run'; render();
+  const l = fxList(); ui.fx = l[(l.indexOf(ui.fx) + 1) % l.length]; ui.mode = 'run'; autoPal(); render();
 }
-// preview shuffle when no star is connected (the star shuffles by itself)
-let lastShuffle = Date.now();
-setInterval(() => { if (!link && ui.shuffle && ui.on && Date.now() - lastShuffle > ui.ivl * 1000) { lastShuffle = Date.now(); randomLocal(); } }, 500);
+// preview shuffle and colour changes when no star is connected (the star does its own)
+let lastShuffle = Date.now(), lastPalAt = Date.now();
+setInterval(() => {
+  if (link || !ui.on) return;
+  const due = Date.now() - ui.ivl * 1000;
+  if (ui.shuffle && lastShuffle < due) { lastShuffle = Date.now(); randomLocal(); }
+  else if (!ui.shuffle && ui.acol && lastPalAt < due) { ui.pal = newPalette(ui.ncol, ui.pal); lastPalAt = Date.now(); render(); }
+}, 500);
 
 // ---------------------------------------------------------------- connections
 async function connectBle() {
@@ -444,6 +509,7 @@ async function connectBle() {
 
 async function connectDevice(dev) {
   setConn('connecting');
+  fxPages = [];
   const server = await dev.gatt.connect();
   const svc = await server.getPrimaryService(SVC);
   const cmd = await svc.getCharacteristic(CMD);
@@ -464,8 +530,13 @@ async function connectDevice(dev) {
   });
   try {
     await gatt(() => st.startNotifications());
-    await link.send('list'); await sleep(150);
-    applyStatus(await link.read());
+    // the effect list comes in pages (firmware 1.3.0+; older firmware sends it all at once)
+    for (let pg = 0, pgs = 1; pg < pgs && pg < 10; pg++) {
+      await link.send('list ' + pg); await sleep(150);
+      const s = JSON.parse(await link.read());
+      applyStatus(JSON.stringify(s));
+      pgs = s.pgs || 1;
+    }
     await link.send('get'); await sleep(150);
     applyStatus(await link.read());
   } catch (e) {
@@ -527,7 +598,8 @@ async function connectUsb() {
         }
       } catch { if (!closed) onDisconnected('USB disconnected'); }
     })();
-    send('list'); send('get');
+    fxPages = [];
+    send('list 0'); send('list 1'); send('list 2'); send('get');
   } catch (e) {
     if (e.name !== 'NotFoundError') toast('Could not open USB: ' + e.message);
   }
@@ -542,22 +614,29 @@ function onDisconnected(msg) {
   onDisconnectedUi();
   toast(msg);
 }
-function onDisconnectedUi() { deviceFx = null; buildFx(); setConn('idle'); }
+function onDisconnectedUi() { deviceFx = null; fxPages = []; ui.hasPal = true; buildFx(); setConn('idle'); }
 
 // ---------------------------------------------------------------- status from the star
 function applyStatus(text) {
   let s; try { s = JSON.parse(text); } catch { return false; }
-  if (s.fxs && s.fxs.length) { deviceFx = s.fxs; buildFx(); }
+  if (s.fxs && s.fxs.length) {
+    if (s.pg == null) deviceFx = s.fxs;              // older firmware: the whole list at once
+    else { fxPages[s.pg] = s.fxs; if (fxPages.filter(Boolean).length >= (s.pgs || 1)) deviceFx = fxPages.flat(); }
+    if (deviceFx) buildFx();
+  }
   if (!s.v) return true;
   const now = Date.now(), fresh = k => now - (editedAt[k] || 0) < 900;   // don't let an older echo undo a slider move
   Object.assign(ui, {
     on: !!s.on, fx: s.fx, mode: s.mode || 'run', shuffle: !!s.auto, ivl: s.ivl || ui.ivl,
-    cnt: s.cnt, pin: s.pin, v: s.v, px: s.px ?? -1, nfx: s.nfx || 0,
+    cnt: s.cnt, pin: s.pin, v: s.v, px: s.px ?? -1, nfx: s.nfx || 0, hasPal: 'pal' in s,
   });
   if (!fresh('bri')) ui.bri = s.bri;
   if (!fresh('spd')) ui.spd = s.spd;
-  if (!fresh('col')) ui.col = parseInt(s.col, 16);
-  if (!fresh('col2')) ui.col2 = parseInt(s.col2, 16);
+  if (!fresh('pal') && !fresh('col') && !fresh('col2')) {
+    if ('pal' in s) { ui.pal = s.pal.split(',').map(h => parseInt(h, 16)); ui.acol = !!s.acol; }
+    else { ui.pal = [parseInt(s.col, 16), parseInt(s.col2, 16)]; ui.acol = false; }
+  }
+  if (!fresh('ncol') && 'ncol' in s) ui.ncol = s.ncol;
   render();
   return true;
 }
@@ -582,8 +661,7 @@ function render() {
   document.querySelectorAll('#ivlChips .schip').forEach(b => b.classList.toggle('sel', +b.dataset.v === ui.ivl));
   setSlider($('bri'), ui.bri); $('briVal').textContent = Math.round(ui.bri * 100 / 255) + '%';
   setSlider($('spd'), ui.spd); $('spdVal').textContent = ui.spd;
-  $('sw1').style.background = css(ui.col); $('hex1').textContent = '#' + hex(ui.col).toUpperCase();
-  $('sw2').style.background = css(ui.col2); $('hex2').textContent = '#' + hex(ui.col2).toUpperCase();
+  renderColours();
   document.querySelectorAll('.fx').forEach(b => b.classList.toggle('sel', b.dataset.fx === ui.fx && ui.mode === 'run'));
   const cur = EFFECTS.find(e => e.name === ui.fx);
   $('fxAbout').textContent = cur ? `${cur.label}: ${cur.about}.` : '';
@@ -602,6 +680,37 @@ function render() {
   $('pxSlider').max = Math.max(0, ui.cnt - 1);
   if (ui.mode === 'map' && ui.px >= 0) { $('pxNum').textContent = ui.px; $('pxSlider').value = ui.px; }
   else if (ui.mode !== 'map') $('pxNum').textContent = '–';
+}
+
+// colours card and the hero's palette dots; rebuilt only when something changed
+let colKey = '';
+function renderColours() {
+  const key = [ui.pal.join(), ui.acol, ui.ncol, ui.hasPal, !!link].join('|');
+  if (key === colKey) return;
+  colKey = key;
+  $('acol').checked = ui.acol;
+  $('acol').disabled = !!link && !ui.hasPal;
+  $('colHint').textContent = link && !ui.hasPal ? 'Update the star to firmware 1.3.0 for auto colours'
+    : ui.acol ? 'The star picks new colours for every effect' : 'Your own colours. Tap one to change it';
+  $('colCard').classList.toggle('auto', ui.acol);
+  const row = $('palRow'); row.innerHTML = '';
+  ui.pal.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.className = 'swatch'; b.style.background = css(c); b.ariaLabel = 'Colour ' + (i + 1) + ' #' + hex(c);
+    b.onclick = () => openDlg(i);
+    row.appendChild(b);
+  });
+  if (ui.pal.length < (link && !ui.hasPal ? 2 : MAX_PAL)) {
+    const add = document.createElement('button');
+    add.className = 'swatch add'; add.textContent = '+'; add.ariaLabel = 'Add a colour';
+    add.onclick = () => { const pal = [...ui.pal, newPalette(1)[0]]; setPalette(pal); openDlg(pal.length - 1); };
+    row.appendChild(add);
+  }
+  $('ncolBox').hidden = !ui.acol;
+  document.querySelectorAll('#ncolChips .schip').forEach(b => b.classList.toggle('sel', +b.dataset.v === ui.ncol));
+  const cur = ui.pal.join();
+  document.querySelectorAll('.ppal').forEach(b => b.classList.toggle('sel', !ui.acol && b.dataset.cols === cur));
+  $('heroPals').innerHTML = ui.pal.map(c => `<i style="background:${css(c)}"></i>`).join('');
 }
 
 // ---------------------------------------------------------------- effect grid & previews
@@ -625,6 +734,7 @@ function buildFx() {
     const c = document.createElement('canvas'), s = document.createElement('span');
     s.textContent = e.label;
     b.append(c, s);
+    if (e.isNew) { const nb = document.createElement('i'); nb.className = 'badge'; nb.textContent = 'NEW'; b.appendChild(nb); }
     b.onclick = () => { buzz(); setEffect(e.name); };
     grid.appendChild(b);
     const v = { canvas: c, ctx: c.getContext('2d'), renderer: new EffectRenderer(), glow: false, outline: false, fx: e.name, visible: true };
@@ -641,7 +751,7 @@ function frame(now) {
   const t = (now - t0) / 1000;
   drawView(hero, t, ui);
   if (frameNo++ % 2 === 0) {   // previews at half rate keep phones cool
-    const st = { fx: '', col: ui.col, col2: ui.col2, spd: ui.spd, bri: 220, on: true };
+    const st = { fx: '', pal: ui.pal, spd: ui.spd, bri: 220, on: true };
     for (const v of minis) if (v.visible) { st.fx = v.fx; drawView(v, t, st); }
   }
   requestAnimationFrame(frame);
@@ -695,13 +805,32 @@ $('btnDisc').onclick = () => link && link.close();
 });
 $('btnReset').onclick = () => { if (confirm('Reset all star settings (pin, LED count, colours) to defaults?')) send('reset'); };
 
-// colour picker
-let picking = 0, dlgColor = 0, dlgHue = 0;
+// colours card
+$('acol').onchange = e => { buzz(); setAutoCols(e.target.checked); };
+$('btnNewCols').onclick = newColours;
+[[0, 'Auto'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']].forEach(([v, l]) => {
+  const b = document.createElement('button'); b.className = 'schip' + (v ? ' n' : ''); b.textContent = l; b.dataset.v = v;
+  b.title = v ? `${v} colour${v > 1 ? 's' : ''}` : 'The star decides how many';
+  b.onclick = () => { buzz(); setNcol(v); }; $('ncolChips').appendChild(b);
+});
+PALETTES.forEach(p => {
+  const b = document.createElement('button'); b.className = 'ppal'; b.dataset.cols = p.cols.join();
+  b.innerHTML = `<div class="dots">${p.cols.map(c => `<i style="background:${css(c)}"></i>`).join('')}</div><span>${p.name}</span>`;
+  b.onclick = () => { buzz(); setPalette(p.cols); };
+  $('presetPals').appendChild(b);
+});
+
+// colour picker: edits one colour of the palette
+let picking = -1, dlgColor = 0, dlgHue = 0;
 PRESETS.forEach(c => {
   const b = document.createElement('button'); b.style.background = css(c); b.dataset.c = c; b.ariaLabel = css(c);
   b.onclick = () => pickColor(c); $('presets').appendChild(b);
 });
-function pickColor(c) { dlgColor = c; setColor(picking, c); paintDlg(); }
+function pickColor(c) {
+  dlgColor = c;
+  const pal = [...ui.pal]; pal[picking] = c;
+  setPalette(pal); paintDlg();
+}
 function paintDlg() {
   document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('sel', +b.dataset.c === dlgColor));
   const p = $('dlgPreview'); p.style.background = css(dlgColor); p.textContent = '#' + hex(dlgColor).toUpperCase();
@@ -709,15 +838,16 @@ function paintDlg() {
   p.style.color = (r * 299 + g * 587 + b * 114) / 1000 > 140 ? '#111831' : '#fff';
   $('hueMark').style.left = (dlgHue * 100) + '%';
 }
-function openDlg(which) {
-  picking = which; dlgColor = which === 1 ? ui.col : ui.col2;
-  $('dlgTitle').textContent = 'Colour ' + which;
+function openDlg(i) {
+  picking = i; dlgColor = ui.pal[i];
+  $('dlgTitle').textContent = 'Colour ' + (i + 1);
+  $('dlgRemove').hidden = ui.pal.length < 2;
   paintDlg();
   $('colorDlg').classList.add('open'); $('dlgScrim').classList.add('open');
 }
-function closeDlg() { picking = 0; $('colorDlg').classList.remove('open'); $('dlgScrim').classList.remove('open'); }
-document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => openDlg(+b.dataset.pick));
+function closeDlg() { picking = -1; $('colorDlg').classList.remove('open'); $('dlgScrim').classList.remove('open'); }
 $('dlgDone').onclick = closeDlg; $('dlgScrim').onclick = closeDlg;
+$('dlgRemove').onclick = () => { const pal = ui.pal.filter((_, i) => i !== picking); closeDlg(); setPalette(pal); };
 const fromHue = () => pickColor(hsv(dlgHue, 1 - $('sat').value / 100 * 0.85, 1));
 (() => {
   const bar = $('hueBar'); let down = false;
