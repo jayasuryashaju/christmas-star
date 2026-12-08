@@ -1,0 +1,11 @@
+# Render blueprint: hosts the Christmas Star web app as a free static site (HTTPS, which Web Bluetooth needs).
+services:
+  - type: web
+    name: christmas-star
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .
+    headers:
+      - path: /firmware/*
+        name: Cache-Control
+        value: no-cache

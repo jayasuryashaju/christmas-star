@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Star</title>
+<style>
+  :root {
+    --bg: #0b1020; --card: #141b2f; --card2: #1b2340; --line: #283154;
+    --text: #e8ecf7; --muted: #8e98b8; --gold: #f5c451; --gold-ink: #2a1f00;
+    --red: #ff5a5a; --green: #3ccf7a; --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: rgba(11,16,32,.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line); }
+  .bar { max-width: 1040px; margin: 0 auto; padding: 12px 18px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  h1 { font-size: 18px; margin: 0 auto 0 0; display: flex; gap: 10px; align-items: center; letter-spacing: .2px; }
+  h1 svg { width: 22px; height: 22px; }
+  .pill { font-size: 13px; padding: 4px 10px; border-radius: 99px; background: var(--card2); color: var(--muted); }
+  .pill.ok { color: var(--green); }
+  main { max-width: 1040px; margin: 0 auto; padding: 18px; display: grid; gap: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); }
+  @media (max-width: 520px) { main { grid-template-columns: 1fr; padding: 12px; } }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  section.wide { grid-column: 1 / -1; }
+  h2 { font-size: 15px; margin: 0 0 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .row:last-child { margin-bottom: 0; }
+  label.lbl { width: 92px; color: var(--muted); font-size: 13px; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--card2); color: var(--text);
+    border-radius: 10px; padding: 8px 14px; cursor: pointer; transition: background .15s, border-color .15s; }
+  button:hover:not(:disabled) { border-color: #3d4a7a; background: #222c50; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); font-weight: 600; }
+  button.primary:hover:not(:disabled) { background: #ffd56e; }
+  button.sel { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); color: var(--gold); }
+  button.danger { color: var(--red); }
+  input[type=range] { flex: 1; min-width: 140px; accent-color: var(--gold); }
+  input[type=number], input[type=text], select { font: inherit; background: var(--bg); color: var(--text);
+    border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; }
+  input[type=number] { width: 96px; }
+  input[type=color] { width: 44px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: none; padding: 2px; cursor: pointer; }
+  .val { width: 40px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .fxgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; margin-bottom: 16px; }
+  .fxgrid:empty { display: none; }
+  h3.grp { font-size: 13px; font-weight: 600; margin: 0 0 8px; color: var(--text); }
+  h3.grp span { color: var(--muted); font-weight: 400; margin-left: 6px; }
+  details > summary { cursor: pointer; color: var(--muted); font-size: 15px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; list-style: none; }
+  details > summary::before { content: "▸ "; }
+  details[open] > summary::before { content: "▾ "; }
+  details[open] > summary { margin-bottom: 14px; }
+  .swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sw { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); padding: 0; }
+  .switch { position: relative; width: 52px; height: 30px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; background: var(--card2); border: 1px solid var(--line); border-radius: 99px; cursor: pointer; transition: .2s; }
+  .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--muted); transition: .2s; }
+  .switch input:checked + span { background: var(--gold); border-color: var(--gold); }
+  .switch input:checked + span::after { left: 25px; background: var(--gold-ink); }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .hint b { color: var(--text); font-weight: 600; }
+  .mapgrid { display: grid; grid-template-columns: 300px 1fr; gap: 22px; }
+  @media (max-width: 820px) { .mapgrid { grid-template-columns: 1fr; } }
+  .bignum { font-size: 54px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; color: var(--gold); min-width: 2.5ch; }
+  .stepper button { min-width: 54px; }
+  #starSvg { width: 100%; max-width: 300px; display: block; margin: 0 auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  td.num { width: 70px; }
+  td.x { width: 32px; text-align: right; }
+  td.x button { padding: 2px 8px; }
+  tr.cur td { background: rgba(245,196,81,.08); }
+  .empty { color: var(--muted); font-size: 13px; padding: 10px 0; }
+  .disabled { opacity: .5; pointer-events: none; }
+  #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px); opacity: 0;
+    background: #2b3560; color: var(--text); padding: 10px 16px; border-radius: 10px; transition: .25s; pointer-events: none; max-width: 90vw; z-index: 10; }
+  #toast.show { opacity: 1; transform: translateX(-50%); }
+  .progress { height: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+  #otaBar { height: 100%; width: 0; background: var(--gold); transition: width .2s; }
+  body.ota-busy main > section:not(#otaSection) { opacity: .4; pointer-events: none; }
+  kbd { background: var(--card2); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1><svg viewBox="0 0 24 24"><path fill="#f5c451" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>Christmas Star</h1>
+    <span id="connState" class="pill">Not connected</span>
+    <button id="btnBle" class="primary">Connect via Bluetooth</button>
+    <button id="btnUsb" title="Use the USB cable instead of Bluetooth">USB</button>
+    <button id="btnDisc" hidden>Disconnect</button>
+  </div>
+</header>
+
+<main id="app" class="disabled">
+  <section>
+    <h2>Lights</h2>
+    <div class="row">
+      <label class="lbl">Power</label>
+      <label class="switch"><input type="checkbox" id="pwr"><span></span></label>
+    </div>
+    <div class="row">
+      <label class="lbl" for="bri">Brightness</label>
+      <input type="range" id="bri" min="0" max="255">
+      <span class="val" id="briVal"></span>
+    </div>
+    <div class="row">
+      <label class="lbl" for="spd">Speed</label>
+      <input type="range" id="spd" min="1" max="100">
+      <span class="val" id="spdVal"></span>
+    </div>
+    <div class="row">
+      <label class="lbl">Colour 1</label>
+      <input type="color" id="col">
+      <div class="swatches" data-target="col"></div>
+    </div>
+    <div class="row">
+      <label class="lbl">Colour 2</label>
+      <input type="color" id="col2">
+      <div class="swatches" data-target="col2"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Mode</h2>
+    <div class="row">
+      <button id="btnRandom" class="primary" title="Jump to a random effect">Random effect</button>
+      <button id="btnNext" title="Next effect in the list">Next</button>
+    </div>
+    <div class="row">
+      <label class="lbl">Shuffle</label>
+      <label class="switch" title="Change to a random effect automatically"><input type="checkbox" id="shuffle"><span></span></label>
+      <span class="lbl" style="width:auto">every</span>
+      <select id="ivl">
+        <option value="10">10 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option>
+        <option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option>
+      </select>
+    </div>
+    <p class="hint" id="nowPlaying" style="margin:0"></p>
+  </section>
+
+  <section class="wide">
+    <h2>Effects</h2>
+    <h3 class="grp">Whole star</h3>
+    <div class="fxgrid" id="fxWhole"></div>
+    <h3 class="grp">Star shapes <span>made for your star's points, sides and long bottom point</span></h3>
+    <div class="fxgrid" id="fxShape"></div>
+    <div class="fxgrid" id="fxOther"></div>
+    <p class="hint" style="margin:0">Effects that use <b>Colour 1</b> and <b>Colour 2</b> follow the colour pickers. Your effect and settings are remembered when the star is switched off or unplugged.</p>
+  </section>
+
+  <section class="wide"><details id="mapDetails">
+    <summary>Map the star (done; built into the firmware)</summary>
+    <p class="hint">Only one LED is lit: <b>white</b> is the number shown here, and the <b>dim red</b> LEDs behind it show which way the strip runs.
+      Step along with the buttons or <kbd>←</kbd> <kbd>→</kbd> (<kbd>Shift</kbd> jumps 10). When the white LED reaches the start or end of a side,
+      choose that side below and press <b>Mark start</b> or <b>Mark end</b>.</p>
+    <div class="mapgrid">
+      <div>
+        <svg id="starSvg" viewBox="-158 -122 316 290"></svg>
+      </div>
+      <div>
+        <div class="row">
+          <span class="bignum" id="pxNum">–</span>
+          <div class="stepper row" style="margin:0">
+            <button data-step="-10">−10</button><button data-step="-1">−1</button>
+            <button data-step="1">+1</button><button data-step="10">+10</button>
+          </div>
+          <input type="number" id="pxIn" min="0" title="Go to LED number">
+          <button id="btnGo">Go</button>
+        </div>
+        <div class="row">
+          <input type="range" id="pxSlider" min="0" max="149" value="0">
+        </div>
+        <div class="row">
+          <label class="lbl">Star</label>
+          <select id="selStar"></select>
+          <label class="lbl" style="width:auto">Point</label>
+          <select id="selPoint"></select>
+          <select id="selSide"></select>
+        </div>
+        <div class="row">
+          <button id="markStart" class="primary">Mark start</button>
+          <button id="markEnd" class="primary">Mark end</button>
+          <button id="btnShowSide" title="Light the whole side green to check it">Check side</button>
+          <button id="btnRun">Back to effects</button>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:18px">
+      <table>
+        <thead><tr><th>Star</th><th>Point</th><th>Side</th><th>Start</th><th>End</th><th>LEDs</th><th></th></tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+      <div class="row" style="margin-top:14px">
+        <button id="btnCopy" class="primary">Copy map as text</button>
+        <button id="btnClearLog" class="danger">Clear map</button>
+      </div>
+    </div>
+  </details></section>
+
+  <section class="wide">
+    <h2>Setup</h2>
+    <p class="hint">If nothing lights up, check the <b>data pin</b> matches the GPIO the strip's DIN wire is connected to. Set <b>LED count</b> to the total number of LEDs (map until the white LED stops appearing).
+      With USB power, keep brightness modest: each LED can draw up to 60&nbsp;mA at full white.</p>
+    <div class="row">
+      <label class="lbl" for="cnt">LED count</label>
+      <input type="number" id="cnt" min="1" max="1000">
+      <button id="btnCnt">Set</button>
+      <span style="width:24px"></span>
+      <label class="lbl" for="pin">Data pin</label>
+      <select id="pin"></select>
+      <button id="btnPin">Set</button>
+      <span style="flex:1"></span>
+      <button id="btnReset" class="danger">Factory reset</button>
+    </div>
+  </section>
+
+  <section class="wide" id="otaSection">
+    <h2>Firmware update</h2>
+    <p class="hint">Updates go over Bluetooth, so the star can stay mounted with no USB cable. The lights pause for about a minute while it installs,
+      then the star restarts and this page reconnects by itself. If an update fails part-way, the star keeps running its current firmware.</p>
+    <div class="row">
+      <span class="lbl">Installed</span><b id="fwInstalled">–</b>
+      <span style="width:18px"></span>
+      <span class="lbl">Available</span><b id="fwAvail">–</b>
+      <span style="flex:1"></span>
+      <button id="btnOtaLatest" class="primary" disabled>Install update</button>
+      <button id="btnOtaFile" title="Install a firmware .bin file from your computer">Choose .bin file…</button>
+      <input type="file" id="otaFile" accept=".bin" hidden>
+    </div>
+    <div class="progress"><div id="otaBar"></div></div>
+    <p class="hint" id="otaMsg" style="margin:8px 0 0"></p>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+const SVC = '7a1e0001-5c3b-4d8e-9f21-0b5e6a7c8d90';
+const CMD = '7a1e0002-5c3b-4d8e-9f21-0b5e6a7c8d90';
+const STAT = '7a1e0003-5c3b-4d8e-9f21-0b5e6a7c8d90';
+const OTA = '7a1e0004-5c3b-4d8e-9f21-0b5e6a7c8d90';
+const PINS = [2, 4, 5, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33];
+// name: [label, group (w = whole star, s = star shape), description]
+const FX_INFO = {
+  solid: ['Solid', 'w', 'Colour 1, steady'],
+  breathe: ['Breathe', 'w', 'Colour 1 slowly fading in and out'],
+  rainbow: ['Rainbow', 'w', 'The whole star changes colour together'],
+  flow: ['Rainbow flow', 'w', 'A rainbow running round both stars'],
+  cycle: ['Rainbow flow', 'w', 'A rainbow running along the strip'],
+  twinkle: ['Twinkle', 'w', 'Random LEDs twinkle in colours 1 and 2'],
+  sparkle: ['Sparkle', 'w', 'White sparkles over colour 1'],
+  glitter: ['Rainbow glitter', 'w', 'Rainbow flow with white glitter'],
+  candle: ['Candlelight', 'w', 'Warm, flickering candle glow'],
+  xmas: ['Red & green', 'w', 'Sides alternate colours 1 and 2'],
+  candy: ['Candy cane', 'w', 'Red and white stripes running round'],
+  chase: ['Chase', 'w', 'Theatre-style chasing lights'],
+  wipe: ['Colour wipe', 'w', 'Colour 1 and colour 2 take turns filling the star'],
+  fade2: ['Two-colour fade', 'w', 'Slow fade between colours 1 and 2'],
+  confetti: ['Confetti', 'w', 'Random coloured specks'],
+  snow: ['Snowfall', 'w', 'Icy white twinkles on deep blue'],
+  heart: ['Heartbeat', 'w', 'Colour 1 beating like a heart'],
+  pastel: ['Pastel drift', 'w', 'Soft pastel colours drifting'],
+  comet: ['Comets', 's', 'Comets race round each star in opposite directions'],
+  orbit: ['Orbit', 's', 'Two lights chase each other round each star'],
+  radar: ['Radar sweep', 's', 'A beam sweeps round the centre'],
+  pinwheel: ['Pinwheel', 's', 'A rainbow wheel turning round the centre'],
+  ripple: ['Ripples', 's', 'Rings spreading out from the centre'],
+  pulse: ['Inner / outer pulse', 's', 'Inner star flashes, then the outer star'],
+  points: ['Point by point', 's', 'One point lights at a time, going round'],
+  tips: ['Glowing tips', 's', 'The tips glow, the corners stay dim'],
+  rays: ['Rays', 's', 'Light shoots out to every tip'],
+  fire: ['Fire', 's', 'Flames rising from the bottom point'],
+  goldrain: ['Gold rain', 's', 'Gold bands falling down the star'],
+  aurora: ['Aurora', 's', 'Northern-lights colours drifting over the star'],
+  bethlehem: ['Bethlehem', 's', 'Warm glow with light pouring down the long point'],
+  inout: ['Colour swap', 's', 'Inner and outer star swap colours 1 and 2'],
+  spiral: ['Spiral', 's', 'A rainbow spiral turning'],
+  draw: ['Draw the star', 's', 'The outline is drawn, then erased'],
+  sides: ['Side by side', 's', 'One side at a time, going round'],
+  kaleido: ['Kaleidoscope', 's', 'The same pattern on all five points'],
+  scanner: ['Scanner', 's', 'A bar sweeping side to side'],
+  glow: ['Centre glow', 's', 'Colour 1 in the middle fading to colour 2 at the tips'],
+};
+const fxLabel = n => (FX_INFO[n] || [n])[0];
+const SWATCHES = ['#ff0000', '#00c020', '#ffa000', '#ffb060', '#ffffff', '#0050ff', '#8000ff', '#ff2a80'];
+const STARS = ['Outer star', 'Inner star'];
+const POINTS = ['Bottom', 'Right', 'Upper right', 'Upper left', 'Left'];
+const SIDES = ['clockwise side', 'anticlockwise side'];
+
+const $ = id => document.getElementById(id);
+const enc = new TextEncoder(), dec = new TextDecoder();
+let link = null, state = {}, mapLog = JSON.parse(localStorage.getItem('starMap') || '{}');
+// drop marks for stars that no longer exist (the layout used to have three)
+Object.keys(mapLog).forEach(k => { if (+k.split('-')[0] >= STARS.length) delete mapLog[k]; });
+let bleDevice = null, otaBusy = false, otaRebooting = false;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+// ---------- serialised GATT / serial operations, with coalescing ----------
+const ops = new Map(); let busy = false; let seq = 0;
+function enqueue(key, fn) { if (otaBusy) return; ops.delete(key); ops.set(key, fn); pump(); }
+async function pump() {
+  if (busy) return; busy = true;
+  try {
+    while (ops.size && link) {
+      const [k, fn] = ops.entries().next().value; ops.delete(k);
+      try { await fn(); } catch (e) { console.warn('op failed', k, e); }
+    }
+  } finally { busy = false; }
+}
+// key lets rapid slider moves replace each other instead of queueing up
+function send(text, key) { if (link) enqueue(key || 'c' + (seq++), () => link.send(text)); }
+function requestStatus() { if (link && link.read) enqueue('read', async () => applyStatus(await link.read())); }
+
+// ---------- connections ----------
+async function connectBle() {
+  if (!navigator.bluetooth) {
+    toast('This browser has no Web Bluetooth. Use Chrome or Edge.'); return;
+  }
+  try {
+    const dev = await navigator.bluetooth.requestDevice({
+      filters: [{ services: [SVC] }, { namePrefix: 'XmasStar' }], optionalServices: [SVC] });
+    if (dev !== bleDevice) {
+      dev.addEventListener('gattserverdisconnected', onBleDisconnected);
+      bleDevice = dev;
+    }
+    await connectDevice(dev);
+  } catch (e) {
+    if (e.name !== 'NotFoundError') toast('Could not connect: ' + e.message);
+    if (!link) setConn('Not connected');
+  }
+}
+
+async function connectDevice(dev) {
+  setConn('Connecting…');
+  const server = await dev.gatt.connect();
+  const svc = await server.getPrimaryService(SVC);
+  const cmd = await svc.getCharacteristic(CMD);
+  const st = await svc.getCharacteristic(STAT);
+  let ota = null;
+  try { ota = await svc.getCharacteristic(OTA); } catch { /* firmware older than 1.1.0 */ }
+  // The browser allows only one Bluetooth operation at a time ("GATT operation
+  // already in progress"), so every read and write waits for the previous one.
+  let chain = Promise.resolve();
+  const gatt = fn => { const p = chain.then(fn, fn); chain = p.catch(() => {}); return p; };
+  link = {
+    kind: 'Bluetooth', name: dev.name || 'XmasStar',
+    send: t => gatt(() => cmd.writeValueWithResponse(enc.encode(t))),
+    read: () => gatt(async () => dec.decode(await st.readValue())),
+    otaWrite: ota && (chunk => gatt(() => ota.writeValueWithResponse(chunk))),
+    close: () => dev.gatt.disconnect(),
+  };
+  st.addEventListener('characteristicvaluechanged', e => {
+    // notifications can be cut short; fall back to a full read
+    if (!applyStatus(dec.decode(e.target.value))) requestStatus();
+  });
+  try {
+    await gatt(() => st.startNotifications());
+    // effect list first (firmware 1.2.0+ answers "list"; older firmware includes it in the status)
+    await link.send('list'); await sleep(150);
+    applyStatus(await link.read());
+    await link.send('get'); await sleep(150);
+    applyStatus(await link.read());
+  } catch (e) {
+    link = null;
+    try { dev.gatt.disconnect(); } catch {}
+    throw e;
+  }
+  onConnected();
+}
+
+async function onBleDisconnected() {
+  if (!otaRebooting) { onDisconnected('Bluetooth disconnected'); return; }
+  // the star is restarting into new firmware: reconnect without the device chooser
+  link = null; ops.clear();
+  setConn('Restarting…');
+  otaMsg('Installed. Waiting for the star to restart…');
+  for (let i = 0; i < 20; i++) {
+    await sleep(2000);
+    try {
+      await connectDevice(bleDevice);
+      otaRebooting = false; otaDone();
+      otaMsg(`Updated. The star is now running firmware ${state.v}.`);
+      toast('Firmware updated to ' + state.v);
+      return;
+    } catch { /* not back yet */ }
+  }
+  otaRebooting = false; otaDone();
+  otaMsg('The update was installed, but the page could not reconnect. Click Connect via Bluetooth.');
+  onDisconnectedUi();
+}
+
+async function connectUsb() {
+  if (!navigator.serial) { toast('This browser has no Web Serial. Use Chrome or Edge on a computer.'); return; }
+  try {
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    await port.setSignals({ dataTerminalReady: false, requestToSend: false });
+    const writer = port.writable.getWriter();
+    const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
+    let closed = false;
+    link = {
+      kind: 'USB', name: 'USB serial',
+      send: t => writer.write(enc.encode(t + '\n')),
+      read: null,
+      close: async () => { closed = true; try { await reader.cancel(); } catch {} writer.releaseLock(); await port.close().catch(() => {}); onDisconnected('USB disconnected'); },
+    };
+    onConnected();
+    (async () => {
+      let buf = '';
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += value;
+          let i;
+          while ((i = buf.indexOf('\n')) >= 0) {
+            const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+            if (line.startsWith('{')) applyStatus(line);
+            else if (line.startsWith('ERR')) toast(line.slice(4));
+          }
+        }
+      } catch (e) { if (!closed) onDisconnected('USB disconnected'); }
+    })();
+    send('list'); send('get');
+  } catch (e) {
+    if (e.name !== 'NotFoundError') toast('Could not open USB: ' + e.message);
+  }
+}
+
+function setConn(text, ok) { const c = $('connState'); c.textContent = text; c.classList.toggle('ok', !!ok); }
+function onConnected() {
+  setConn(link.kind + ': ' + link.name, true);
+  $('app').classList.remove('disabled');
+  $('btnBle').hidden = $('btnUsb').hidden = true; $('btnDisc').hidden = false;
+  updateOtaButtons();
+}
+function onDisconnected(msg) {
+  if (!link) return;
+  link = null; ops.clear();
+  if (otaBusy) { otaDone(); otaMsg('Connection lost during the update. The star is still on its old firmware; reconnect and try again.'); }
+  onDisconnectedUi();
+  toast(msg);
+}
+function onDisconnectedUi() {
+  setConn('Not connected');
+  $('app').classList.add('disabled');
+  $('btnBle').hidden = $('btnUsb').hidden = false; $('btnDisc').hidden = true;
+  updateOtaButtons();
+}
+
+// ---------- status -> UI ----------
+function applyStatus(text) {
+  let s; try { s = JSON.parse(text); } catch { return false; }
+  if (s.fxs) buildFx(s.fxs);            // effect list (reply to "list", or old firmware)
+  if (!s.v) return true;
+  state = s;
+  $('pwr').checked = !!s.on;
+  if (document.activeElement !== $('bri')) { $('bri').value = s.bri; } $('briVal').textContent = $('bri').value;
+  if (document.activeElement !== $('spd')) { $('spd').value = s.spd; } $('spdVal').textContent = $('spd').value;
+  if (document.activeElement !== $('col')) $('col').value = '#' + s.col;
+  if (document.activeElement !== $('col2')) $('col2').value = '#' + s.col2;
+  if (document.activeElement !== $('cnt')) $('cnt').value = s.cnt;
+  $('pin').value = s.pin;
+  $('fwInstalled').textContent = s.v;
+  updateOtaButtons();
+  document.querySelectorAll('.fxgrid button').forEach(b => b.classList.toggle('sel', s.mode === 'run' && b.dataset.fx === s.fx));
+  $('shuffle').checked = !!s.auto;
+  if (s.ivl && document.activeElement !== $('ivl')) {
+    if (![...$('ivl').options].some(o => +o.value === s.ivl)) $('ivl').add(new Option(s.ivl + ' seconds', s.ivl));
+    $('ivl').value = s.ivl;
+  }
+  $('btnRandom').disabled = $('btnNext').disabled = !('nfx' in s);
+  $('shuffle').disabled = $('ivl').disabled = !('nfx' in s);
+  $('nowPlaying').textContent = !s.on ? 'The star is off.' : s.mode === 'map' ? 'Mapping mode.'
+    : `Now playing: ${fxLabel(s.fx)}${s.auto ? ` · shuffling every ${s.ivl < 60 ? s.ivl + ' s' : s.ivl / 60 + ' min'}` : ''}`;
+  $('pxSlider').max = Math.max(0, s.cnt - 1);
+  if (s.mode === 'map' && s.px >= 0) { $('pxNum').textContent = s.px; $('pxSlider').value = s.px; }
+  else if (s.mode !== 'map') $('pxNum').textContent = '–';
+  return true;
+}
+
+let builtFx = '';
+function buildFx(list) {
+  if (builtFx === list.join()) return;
+  builtFx = list.join();
+  ['fxWhole', 'fxShape', 'fxOther'].forEach(id => $(id).innerHTML = '');
+  list.forEach(fx => {
+    const info = FX_INFO[fx], b = document.createElement('button');
+    b.textContent = fxLabel(fx); b.dataset.fx = fx;
+    if (info) b.title = info[2];
+    b.onclick = () => send('fx ' + fx);
+    $(!info ? 'fxOther' : info[1] === 's' ? 'fxShape' : 'fxWhole').appendChild(b);
+  });
+  if (state.fx) document.querySelectorAll('.fxgrid button').forEach(b => b.classList.toggle('sel', state.mode === 'run' && b.dataset.fx === state.fx));
+}
+
+// ---------- controls ----------
+$('btnBle').onclick = connectBle;
+$('btnUsb').onclick = connectUsb;
+$('btnDisc').onclick = () => link && link.close();
+$('pwr').onchange = e => send(e.target.checked ? 'on' : 'off');
+$('btnRandom').onclick = () => send('fx random');
+$('btnNext').onclick = () => send('next');
+$('shuffle').onchange = e => send('auto ' + (e.target.checked ? 1 : 0));
+$('ivl').onchange = e => send('ivl ' + e.target.value);
+$('bri').oninput = e => { $('briVal').textContent = e.target.value; send('bri ' + e.target.value, 'bri'); };
+$('spd').oninput = e => { $('spdVal').textContent = e.target.value; send('spd ' + e.target.value, 'spd'); };
+['col', 'col2'].forEach(id => $(id).oninput = e => send(id + ' ' + e.target.value.slice(1), id));
+document.querySelectorAll('.swatches').forEach(box => {
+  SWATCHES.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'sw'; b.style.background = c; b.title = c;
+    b.onclick = () => { $(box.dataset.target).value = c; send(box.dataset.target + ' ' + c.slice(1)); };
+    box.appendChild(b);
+  });
+});
+PINS.forEach(p => $('pin').add(new Option('GPIO ' + p, p)));
+$('btnCnt').onclick = () => send('cnt ' + $('cnt').value);
+$('btnPin').onclick = () => send('pin ' + $('pin').value);
+$('btnReset').onclick = () => { if (confirm('Reset all star settings (pin, LED count, colours) to defaults?')) send('reset'); };
+
+// ---------- mapping ----------
+function curPx() { return state.mode === 'map' && state.px >= 0 ? state.px : 0; }
+function gotoPx(i) {
+  const max = (state.cnt || 1) - 1;
+  i = Math.max(0, Math.min(max, i | 0));
+  $('pxNum').textContent = i; $('pxSlider').value = i;
+  state.px = i; state.mode = 'map';
+  send('px ' + i, 'px');
+}
+document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => gotoPx(curPx() + +b.dataset.step));
+$('pxSlider').oninput = e => gotoPx(+e.target.value);
+$('btnGo').onclick = () => gotoPx(+$('pxIn').value);
+$('pxIn').onkeydown = e => { if (e.key === 'Enter') gotoPx(+$('pxIn').value); };
+$('btnRun').onclick = () => send('run');
+document.addEventListener('keydown', e => {
+  if (!link || ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    gotoPx(curPx() + (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 10 : 1));
+  }
+});
+
+STARS.forEach((s, i) => $('selStar').add(new Option(s, i)));
+POINTS.forEach((p, i) => $('selPoint').add(new Option(p + ' point', i)));
+SIDES.forEach((s, i) => $('selSide').add(new Option(s[0].toUpperCase() + s.slice(1), i)));
+['selStar', 'selPoint', 'selSide'].forEach(id => $(id).onchange = () => { drawStar(); renderLog(); });
+
+const selKey = () => `${$('selStar').value}-${$('selPoint').value}-${$('selSide').value}`;
+function mark(which) {
+  if (state.mode !== 'map' || !(state.px >= 0)) { toast('Pick an LED first with the arrows or the slider.'); return; }
+  const k = selKey(); mapLog[k] = mapLog[k] || {};
+  mapLog[k][which] = state.px;
+  saveLog(); renderLog(); drawStar();
+  toast(`${which === 's' ? 'Start' : 'End'} = LED ${state.px}`);
+  // after marking an end, move on to the other side of the point
+  if (which === 'e' && $('selSide').value === '0') { $('selSide').value = '1'; drawStar(); renderLog(); }
+}
+$('markStart').onclick = () => mark('s');
+$('markEnd').onclick = () => mark('e');
+$('btnShowSide').onclick = () => {
+  const e = mapLog[selKey()];
+  if (!e || e.s == null || e.e == null) { toast('Mark the start and end of this side first.'); return; }
+  state.mode = 'map'; state.px = -1;
+  send(`rng ${e.s} ${e.e}`);
+};
+function saveLog() { localStorage.setItem('starMap', JSON.stringify(mapLog)); }
+const sortedKeys = () => Object.keys(mapLog).sort((a, b) => {
+  const pa = a.split('-').map(Number), pb = b.split('-').map(Number);
+  return pa[0] - pb[0] || pa[1] - pb[1] || pa[2] - pb[2];
+});
+function renderLog() {
+  const body = $('logBody'); body.innerHTML = '';
+  const keys = sortedKeys();
+  if (!keys.length) { body.innerHTML = '<tr><td colspan="7" class="empty">Nothing marked yet.</td></tr>'; return; }
+  keys.forEach(k => {
+    const [si, pi, sd] = k.split('-').map(Number), e = mapLog[k];
+    const n = e.s != null && e.e != null ? Math.abs(e.e - e.s) + 1 : '';
+    const tr = document.createElement('tr');
+    if (k === selKey()) tr.className = 'cur';
+    tr.innerHTML = `<td>${STARS[si]}</td><td>${POINTS[pi]}</td><td>${SIDES[sd]}</td>
+      <td class="num">${e.s ?? '–'}</td><td class="num">${e.e ?? '–'}</td><td class="num">${n}</td>
+      <td class="x"><button title="Delete">×</button></td>`;
+    tr.querySelector('button').onclick = () => { delete mapLog[k]; saveLog(); renderLog(); drawStar(); };
+    tr.ondblclick = () => { $('selStar').value = si; $('selPoint').value = pi; $('selSide').value = sd; drawStar(); renderLog(); };
+    body.appendChild(tr);
+  });
+}
+$('btnClearLog').onclick = () => { if (confirm('Clear every mark in the map?')) { mapLog = {}; saveLog(); renderLog(); drawStar(); } };
+$('btnCopy').onclick = async () => {
+  const lines = [`Christmas star LED map (LED count ${state.cnt ?? '?'}, data pin GPIO ${state.pin ?? '?'})`];
+  let last = -1;
+  sortedKeys().forEach(k => {
+    const [si, pi, sd] = k.split('-').map(Number), e = mapLog[k];
+    if (si !== last) { lines.push('', STARS[si]); last = si; }
+    lines.push(`  ${POINTS[pi]} point, ${SIDES[sd]}: start ${e.s ?? '?'}, end ${e.e ?? '?'}`);
+  });
+  const text = lines.join('\n');
+  try { await navigator.clipboard.writeText(text); toast('Map copied. Paste it into the chat.'); }
+  catch { prompt('Copy this text:', text); }
+};
+
+// ---------- star diagram ----------
+// Point-down star: tips at 90°, 162°, 234°, 306°, 18° (SVG angles, y down). Bottom tip is longer.
+const TIP_ANGLES = [90, 18, 306, 234, 162];   // Bottom, Right, Upper right, Upper left, Left
+const SCALES = [1, 0.5];   // outer star, inner star (both have the longer bottom point)
+function pt(a, r) { const t = a * Math.PI / 180; return [r * Math.cos(t), r * Math.sin(t)]; }
+function tipR(p, s) { return (p === 0 ? 135 : 100) * SCALES[s]; }
+function valleyR(s) { return 42 * SCALES[s]; }
+function drawStar() {
+  const svg = $('starSvg'), sel = [+$('selStar').value, +$('selPoint').value, +$('selSide').value];
+  let out = '';
+  for (let s = 0; s < STARS.length; s++) {
+    for (let p = 0; p < 5; p++) {
+      const a = TIP_ANGLES[p], tip = pt(a, tipR(p, s));
+      for (let side = 0; side < 2; side++) {
+        // clockwise side goes to the valley at a+36° (screen clockwise)
+        const v = pt(a + (side === 0 ? 36 : -36), valleyR(s));
+        const e = mapLog[`${s}-${p}-${side}`], done = e && e.s != null && e.e != null;
+        const isSel = s === sel[0] && p === sel[1] && side === sel[2];
+        const color = isSel ? '#f5c451' : done ? '#3ccf7a' : '#3a4570';
+        out += `<line x1="${v[0].toFixed(1)}" y1="${v[1].toFixed(1)}" x2="${tip[0].toFixed(1)}" y2="${tip[1].toFixed(1)}"
+          stroke="${color}" stroke-width="${isSel ? 4 : 2.5}" stroke-linecap="round"/>`;
+      }
+    }
+  }
+  // point labels on the outer star
+  const names = ['Bottom', 'Right', 'Upper right', 'Upper left', 'Left'];
+  TIP_ANGLES.forEach((a, p) => {
+    const [x, y] = pt(a, tipR(p, 0) + 13);
+    const anchor = Math.abs(x) < 10 ? 'middle' : x > 0 ? 'start' : 'end';
+    out += `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" fill="${p === sel[1] ? '#f5c451' : '#8e98b8'}"
+      font-size="11" text-anchor="${anchor}">${names[p]}</text>`;
+  });
+  svg.innerHTML = out;
+}
+
+// ---------- firmware update over Bluetooth ----------
+let manifest = null;
+const otaMsg = t => { $('otaMsg').textContent = t; };
+const verNum = v => (v || '0').split('.').map(n => parseInt(n) || 0);
+function newer(a, b) {   // is version a newer than b?
+  const x = verNum(a), y = verNum(b);
+  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
+}
+function updateOtaButtons() {
+  const canOta = !!(link && link.otaWrite) && !otaBusy;
+  $('btnOtaFile').disabled = !canOta;
+  $('btnOtaLatest').disabled = !canOta || !manifest;
+  $('btnOtaLatest').textContent = manifest && state.v && !newer(manifest.version, state.v) ? 'Reinstall' : 'Install update';
+  if (!otaBusy && link && !link.otaWrite)
+    otaMsg(link.kind === 'USB' ? 'Firmware updates go over Bluetooth. Connect via Bluetooth to update.'
+                               : 'This firmware is too old for Bluetooth updates. Flash it once over USB.');
+}
+function otaDone() { otaBusy = false; document.body.classList.remove('ota-busy'); updateOtaButtons(); }
+
+async function loadManifest() {
+  try {
+    const r = await fetch('firmware/manifest.json', { cache: 'no-store' });
+    manifest = await r.json();
+    $('fwAvail').textContent = manifest.version;
+  } catch { $('fwAvail').textContent = 'none found'; }
+  updateOtaButtons();
+}
+
+async function readStatusDirect() { return JSON.parse(await link.read()); }
+
+async function installFirmware(bytes, label) {
+  if (!link || !link.otaWrite) return;
+  if (bytes[0] !== 0xE9) { toast("That file isn't ESP32 firmware."); return; }
+  if (!confirm(`Install firmware ${label} over Bluetooth?\nThe lights pause for about a minute, then the star restarts.`)) return;
+
+  otaBusy = true; document.body.classList.add('ota-busy'); updateOtaButtons();
+  ops.clear();
+  while (busy) await sleep(30);          // let any queued command finish
+  $('otaBar').style.width = '0%';
+  try {
+    otaMsg('Starting…');
+    await link.send('ota ' + bytes.length);
+    let s;
+    for (let i = 0; i < 30; i++) {
+      s = await readStatusDirect();
+      if (s.ota === 'rx' || s.ota === 'err') break;
+      await sleep(150);
+    }
+    if (s.ota !== 'rx') throw new Error(s.oterr || 'the star did not start the update');
+
+    const CHUNK = 244, t0 = performance.now();
+    for (let off = 0; off < bytes.length; off += CHUNK) {
+      await link.otaWrite(bytes.subarray(off, off + CHUNK));
+      if ((off / CHUNK) % 16 === 0 || off + CHUNK >= bytes.length) {
+        const done = Math.min(bytes.length, off + CHUNK), pct = done / bytes.length * 100;
+        const rate = done / ((performance.now() - t0) / 1000);
+        $('otaBar').style.width = pct.toFixed(1) + '%';
+        otaMsg(`Sending ${pct.toFixed(0)}% · ${(done / 1024).toFixed(0)} of ${(bytes.length / 1024).toFixed(0)} KB · about ${Math.max(0, (bytes.length - done) / rate).toFixed(0)} s left`);
+      }
+    }
+    otaMsg('Checking the firmware…');
+    otaRebooting = true;                    // the star restarts right after a good check
+    await link.send('ota end');
+    for (let i = 0; i < 30; i++) {
+      await sleep(200);
+      try { s = await readStatusDirect(); } catch { break; }   // already restarting
+      if (s.ota === 'err') { otaRebooting = false; throw new Error(s.oterr); }
+      if (s.ota === 'done') break;
+    }
+    otaMsg('Installed. Waiting for the star to restart…');
+  } catch (e) {
+    otaRebooting = false;
+    if (link) { try { await link.send('ota abort'); } catch {} }
+    otaDone();
+    $('otaBar').style.width = '0%';
+    otaMsg('Update failed: ' + (e.message || e) + '. The star is still running its old firmware.');
+  }
+}
+
+$('btnOtaLatest').onclick = async () => {
+  try {
+    const r = await fetch('firmware/' + manifest.file, { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    installFirmware(new Uint8Array(await r.arrayBuffer()), manifest.version);
+  } catch (e) { toast('Could not load the firmware file: ' + e.message); }
+};
+$('btnOtaFile').onclick = () => $('otaFile').click();
+$('otaFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (f) installFirmware(new Uint8Array(await f.arrayBuffer()), f.name);
+};
+
+loadManifest();
+drawStar(); renderLog();
+if (!navigator.bluetooth) setConn('No Bluetooth in this browser');
+</script>
+</body>
+</html>
